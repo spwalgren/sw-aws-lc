@@ -6,8 +6,6 @@ Complete a standalone C consumer that calculates fixed-length digests through AW
 
 The starter branch is based on [`005590e8497ebea163d5d8fd2d6dbcc60469858f`](https://github.com/aws/aws-lc/commit/005590e8497ebea163d5d8fd2d6dbcc60469858f).
 
-Expected time: 60–90 minutes after AWS-LC has been built once.
-
 ## Learning outcomes
 
 After completing the exercise, you should be able to:
