@@ -29,6 +29,7 @@ set(EXERCISE_TESTS
     sha256_multiple_chunks
     sha512_single_chunk
     rejects_missing_digest
+    rejects_missing_chunks
     rejects_small_output
     rejects_missing_chunk_data
     rejects_missing_output

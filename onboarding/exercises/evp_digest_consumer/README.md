@@ -49,6 +49,7 @@ Implement `onboarding_compute_digest` with this contract:
 - Return one on success and zero on failure.
 - Support fixed-length digest algorithms such as SHA-256 and SHA-512.
 - Treat zero chunks as an empty message. In that case, `chunks` may be `NULL`.
+- Reject `chunks == NULL` when `chunk_count` is nonzero.
 - Accept a chunk with `data == NULL` only when its length is zero.
 - Reject a missing digest, output buffer, or output-length pointer.
 - Reject an output buffer smaller than `EVP_MD_size(md)`.

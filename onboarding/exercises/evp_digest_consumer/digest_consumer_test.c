@@ -111,6 +111,10 @@ static int test_rejects_missing_digest(void) {
   return expect_failure(NULL, NULL, 0, EVP_MAX_MD_SIZE);
 }
 
+static int test_rejects_missing_chunks(void) {
+  return expect_failure(EVP_sha256(), NULL, 1, EVP_MAX_MD_SIZE);
+}
+
 static int test_rejects_small_output(void) {
   static const uint8_t input[] = "abc";
   const digest_chunk chunks[] = {{input, sizeof(input) - 1}};
@@ -156,6 +160,7 @@ static const test_case kTests[] = {
     {"sha256_multiple_chunks", test_sha256_multiple_chunks},
     {"sha512_single_chunk", test_sha512_single_chunk},
     {"rejects_missing_digest", test_rejects_missing_digest},
+    {"rejects_missing_chunks", test_rejects_missing_chunks},
     {"rejects_small_output", test_rejects_small_output},
     {"rejects_missing_chunk_data", test_rejects_missing_chunk_data},
     {"rejects_missing_output", test_rejects_missing_output},
