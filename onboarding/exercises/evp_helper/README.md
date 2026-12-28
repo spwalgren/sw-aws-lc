@@ -6,8 +6,6 @@ Complete an AWS-LC test helper that calculates fixed-length digests over multipl
 
 The starter branch is based on [`005590e8497ebea163d5d8fd2d6dbcc60469858f`](https://github.com/aws/aws-lc/commit/005590e8497ebea163d5d8fd2d6dbcc60469858f).
 
-Expected time: 60–90 minutes after the `crypto_test` target has been built once.
-
 ## Prerequisites
 
 Complete:
