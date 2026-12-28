@@ -79,7 +79,7 @@ ctest --test-dir build-onboarding/aead-consumer \
   -R '^aead_consumer\.'
 ```
 
-The AWS-LC identity and rejection tests should pass. The known-vector and successful round-trip cases should fail because the implementation is incomplete.
+The AWS-LC identity and input-validation tests should pass. The four successful seal/open cases should fail because the implementation is incomplete.
 
 ## Fast edit loop
 

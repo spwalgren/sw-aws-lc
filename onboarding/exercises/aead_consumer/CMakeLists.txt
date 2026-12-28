@@ -30,7 +30,17 @@ set(EXERCISE_TESTS
     rejects_tampered_ciphertext
     rejects_wrong_associated_data
     rejects_small_seal_output
-    rejects_wrong_key_length)
+    rejects_wrong_key_length
+    seals_null_empty_input
+    rejects_wrong_nonce_length
+    rejects_missing_nonce
+    rejects_missing_plaintext
+    rejects_missing_ciphertext
+    rejects_missing_associated_data
+    rejects_missing_output
+    rejects_missing_output_length
+    rejects_small_open_output
+    rejects_wrong_open_key_length)
 
 foreach(TEST_NAME IN LISTS EXERCISE_TESTS)
   add_test(NAME aead_consumer.${TEST_NAME}

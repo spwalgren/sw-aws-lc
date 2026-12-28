@@ -122,6 +122,115 @@ static int test_rejects_wrong_key_length(void) {
   return 1;
 }
 
+static int test_seals_null_empty_input(void) {
+  static const uint8_t expected_tag[16] = {
+      0x53, 0x0f, 0x8a, 0xfb, 0xc7, 0x45, 0x36, 0xb9,
+      0xa9, 0x63, 0xb4, 0xf1, 0xc4, 0xcb, 0x73, 0x8b,
+  };
+  uint8_t out[sizeof(expected_tag)];
+  size_t out_len = 0;
+
+  CHECK(onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce), NULL,
+                             0, NULL, 0, out, sizeof(out), &out_len));
+  CHECK(out_len == sizeof(expected_tag));
+  CHECK(memcmp(out, expected_tag, sizeof(out)) == 0);
+  return 1;
+}
+
+static int test_rejects_wrong_nonce_length(void) {
+  uint8_t out[sizeof(kCiphertextAndTag)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce) - 1,
+                              kPlaintext, sizeof(kPlaintext), NULL, 0, out,
+                              sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_nonce(void) {
+  uint8_t out[sizeof(kCiphertextAndTag)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), NULL, sizeof(kNonce),
+                              kPlaintext, sizeof(kPlaintext), NULL, 0, out,
+                              sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_plaintext(void) {
+  uint8_t out[sizeof(kCiphertextAndTag)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce), NULL,
+                              1, NULL, 0, out, sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_ciphertext(void) {
+  uint8_t out[sizeof(kPlaintext)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_open(kKey, sizeof(kKey), kNonce, sizeof(kNonce), NULL,
+                              1, NULL, 0, out, sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_associated_data(void) {
+  uint8_t out[sizeof(kCiphertextAndTag)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce),
+                              kPlaintext, sizeof(kPlaintext), NULL, 1, out,
+                              sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_output(void) {
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce),
+                              kPlaintext, sizeof(kPlaintext), NULL, 0, NULL,
+                              sizeof(kCiphertextAndTag), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_missing_output_length(void) {
+  uint8_t out[sizeof(kCiphertextAndTag)];
+
+  CHECK(!onboarding_aead_seal(kKey, sizeof(kKey), kNonce, sizeof(kNonce),
+                              kPlaintext, sizeof(kPlaintext), NULL, 0, out,
+                              sizeof(out), NULL));
+  return 1;
+}
+
+static int test_rejects_small_open_output(void) {
+  uint8_t out[sizeof(kPlaintext) - 1];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_open(kKey, sizeof(kKey), kNonce, sizeof(kNonce),
+                              kCiphertextAndTag, sizeof(kCiphertextAndTag), NULL,
+                              0, out, sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
+static int test_rejects_wrong_open_key_length(void) {
+  uint8_t out[sizeof(kPlaintext)];
+  size_t out_len = 123;
+
+  CHECK(!onboarding_aead_open(kKey, sizeof(kKey) - 1, kNonce, sizeof(kNonce),
+                              kCiphertextAndTag, sizeof(kCiphertextAndTag), NULL,
+                              0, out, sizeof(out), &out_len));
+  CHECK(out_len == 0);
+  return 1;
+}
+
 typedef int (*test_function)(void);
 
 typedef struct {
@@ -138,6 +247,16 @@ static const test_case kTests[] = {
     {"rejects_wrong_associated_data", test_rejects_wrong_associated_data},
     {"rejects_small_seal_output", test_rejects_small_seal_output},
     {"rejects_wrong_key_length", test_rejects_wrong_key_length},
+    {"seals_null_empty_input", test_seals_null_empty_input},
+    {"rejects_wrong_nonce_length", test_rejects_wrong_nonce_length},
+    {"rejects_missing_nonce", test_rejects_missing_nonce},
+    {"rejects_missing_plaintext", test_rejects_missing_plaintext},
+    {"rejects_missing_ciphertext", test_rejects_missing_ciphertext},
+    {"rejects_missing_associated_data", test_rejects_missing_associated_data},
+    {"rejects_missing_output", test_rejects_missing_output},
+    {"rejects_missing_output_length", test_rejects_missing_output_length},
+    {"rejects_small_open_output", test_rejects_small_open_output},
+    {"rejects_wrong_open_key_length", test_rejects_wrong_open_key_length},
 };
 
 int main(int argc, char **argv) {
